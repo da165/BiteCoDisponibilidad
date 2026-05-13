@@ -1,0 +1,66 @@
+_format_version: "2.1"
+
+services:
+  - host: monitoring_upstream
+    name: monitoring_service
+    protocol: http
+    routes:
+      
+      - name: monitoring
+        paths:
+          - /
+        strip_path: false
+
+  - host: alarms_upstream
+    name: alarms_service
+    protocol: http
+    routes:
+      
+      - name: alarms
+        paths:
+          - /alarms
+          - /alarmsValidate/
+        strip_path: false
+    
+upstreams:
+  - name: alarms_upstream
+    targets:
+      - target: <ip-privada-alarms-app-a>:8080
+        weight: 100
+      - target: <ip-privada-alarms-app-b>:8080
+        weight: 100
+      - target: <ip-privada-alarms-app-c>:8080
+        weight: 100
+    healthchecks:
+      threshold: 50
+      active:
+        http_path: /health/
+        timeout: 5
+        healthy:
+          successes: 2
+          interval: 5
+        unhealthy:
+          tcp_failures: 2
+          interval: 5
+
+  - name: monitoring_upstream
+    targets:
+      - target: <ip-privada-monitoring-app-1>:8080
+        weight: 100
+      - target: <ip-privada-monitoring-app-2>:8080
+        weight: 100
+      - target: <ip-privada-monitoring-app-3>:8080
+        weight: 100
+    healthchecks:
+      threshold: 35
+      active:
+        http_path: /health/
+        timeout: 10
+        healthy:
+          successes: 4
+          interval: 10
+        unhealthy:
+          tcp_failures: 1
+          interval: 7
+
+
